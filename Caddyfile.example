@@ -1,0 +1,32 @@
+# Merge with existing Caddy configuration; do not overwrite unrelated sites.
+# Global options must be merged into the one existing global options block.
+{
+    servers {
+        timeouts {
+            read_header 10s
+            read_body 15s
+            idle 30s
+        }
+    }
+}
+wallet.peabodycollective.com {
+    # Temporary operator gate: insert basic_auth (Caddy >=2.8) or basicauth
+    # (older versions) here with a locally generated password hash BEFORE
+    # exposing ports. Do not log credentials or request bodies.
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    handle /source.zip {
+        root * /var/www/pbody-source
+        file_server
+    }
+    handle {
+        reverse_proxy 127.0.0.1:8788 {
+            header_up Host {host}
+            header_up X-Pbody-Client-IP {remote_host}
+            header_up -Authorization
+        }
+    }
+}

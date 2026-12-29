@@ -1,0 +1,72 @@
+{
+  "status": "package tarballs verified; embedded browser vendor sections reproduced byte-for-byte; see VENDOR-LOCK.json",
+  "packages": [
+    {
+      "name": "@scure/btc-signer",
+      "recorded_versions": [
+        "1.8.1"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "@scure/bip39",
+      "recorded_versions": [
+        "1.6.0"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "@scure/bip32",
+      "recorded_versions": [
+        "1.7.0"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "@scure/base",
+      "recorded_versions": [
+        "1.2.6"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "@noble/hashes",
+      "recorded_versions": [
+        "1.8.0",
+        "1.8.2"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "@noble/curves",
+      "recorded_versions": [
+        "1.9.7",
+        "1.9.8"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "micro-packed",
+      "recorded_versions": [
+        "0.7.3"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    },
+    {
+      "name": "qrcode-generator",
+      "recorded_versions": [
+        "1.4.4"
+      ],
+      "license": "MIT",
+      "verified_artifact": true
+    }
+  ],
+  "note": "Separate locked trees reproduce the original vendor sections. The historical source entry and original npm lockfile are unavailable; synthetic vault probe is not the original application entry."
+}
