@@ -4,8 +4,8 @@ No public production release is supported. The Stage 2A-derived
 review snapshot is experimental and unaudited. Do not trust it with
 substantial funds. There is no approved public wallet endpoint.
 
-Before publication the maintainer must enable GitHub private vulnerability
-reporting and confirm the Security tab exposes the private reporting form.
+When the repository becomes public, the maintainer must enable GitHub private
+vulnerability reporting and confirm the Security tab exposes the reporting form.
 Use that form for security issues rather than public Issues or social media.
 If private reporting is unavailable, contact support@peabodycollective.com
 without including sensitive data in the initial message.
