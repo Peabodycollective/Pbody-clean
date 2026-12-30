@@ -5,6 +5,15 @@ CHAIN = {
     "main": {"genesis":"a95d51f0cbf25cad10c35961c6189356525d079835f02e83e2395f382fbe264a","port":9443,"activation":24000},
     "regtest":{"genesis":"8585eb65ae0d6bb5d1778aec77f0f2ecd589e15f5083430805b865a4ecbbfb3c","port":49443,"activation":1},
 }
+# PCoin v1.5.3 pinned source consensus.h and tx_verify.cpp:
+# next-block spend height - coin height must be at least 100.
+COINBASE_MATURITY = 100
+MAX_SCAN_OUTPUTS = 500
+
+def eligible_output(coinbase, confirmations):
+    return (type(coinbase) is bool and type(confirmations) is int and
+            confirmations >= (COINBASE_MATURITY if coinbase else 1))
+
 # Official published disposable public-only fixtures. NEVER deposit funds here.
 MAIN_XPUB="xpub6BzQhKPxtj3bu3nXmF8HinE9YpcjYqvaJxpRtMcXesrDtaXKnkmEqED19EcyDUGb3tuRih7NACR2HY1WrfkRP1dHpMZS2imgmrTrV8cVpE3"
 MAIN_LEGACY=[

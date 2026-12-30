@@ -4,10 +4,11 @@ Separate from spending: never returns spendable inputs or mutates the journal.
 import time
 import json
 import payment_journal as journal
+from chain_policy import MAX_SCAN_OUTPUTS, eligible_output
 
 MAX_POOL=128
 MAX_OUTPUTS=5000
-MAX_UTXOS=100
+MAX_UTXOS=MAX_SCAN_OUTPUTS
 MAX_SAT=21000000*100000000
 
 def snapshot(c,data,info):
@@ -39,7 +40,11 @@ def snapshot(c,data,info):
         p=point(u.get("txid"),u.get("vout"))
         s=u.get("scriptPubKey")
         need(p not in confirmed and s in paths and type(u.get("coinbase")) is bool,"Unexpected confirmed output.")
-        confirmed[p]=(amount(u.get("amount")),paths[s],u["coinbase"])
+        h=u.get("height")
+        need(type(h) is int and 1<=h<=height,"Invalid confirmed output height.")
+        # Only immature mining outputs are excluded from available balance.
+        immature=not eligible_output(u["coinbase"],height-h+1)
+        confirmed[p]=(amount(u.get("amount")),paths[s],immature)
     pending={}; transactions={}; spent=set(); count=0
     for t in sorted(ids):
         need(time.monotonic()-start<15,"Accounting snapshot timed out; refresh.")
@@ -60,8 +65,8 @@ def snapshot(c,data,info):
         transactions[t]=(ins,outs)
     # The confirmed scan cannot see a parent mined during the scan, or a
     # replaced transaction. Reject the entire view instead of showing zero.
+    held=journal.reserved(c,w,info)
     need(c.rpc("getbestblockhash",plain=True)==tip and pool()==(seq,ids) and c.rpc("getbestblockhash",plain=True)==tip and c.rpc("getmempoolinfo").get("loaded") is True,"Chain or mempool changed; refresh.")
-    held=journal.reserved(c,w)
     owned={**confirmed,**pending}
     rows=[]
     for t,(ins,outs) in transactions.items():

@@ -9,13 +9,24 @@ from decimal import Decimal
 import mainnet_readonly
 import json, re, secrets, subprocess, sys, socket, sqlite3, os, stat, time, hashlib
 from functools import lru_cache
-from chain_policy import CHAIN, deployment_state
+from chain_policy import CHAIN, deployment_state, MAX_SCAN_OUTPUTS, eligible_output
 
 HOST, PORT = "127.0.0.1", 8788
 ORIGIN = os.environ.get("PBODY_ORIGIN", LOCAL)
 BOUNDARY = Boundary(ORIGIN)
 HOST_HEADER = ORIGIN.split("://",1)[1]
 WORK = threading.Lock()
+# Whole-request RPC budget; individual calls cannot each consume 50 seconds.
+# A recorded broadcast whose RPC times out remains reserved for reconciliation.
+RPC_BUDGET_SECONDS = 45
+RPC_CONTEXT = threading.local()
+
+def rpc_remaining():
+    deadline=getattr(RPC_CONTEXT,"deadline",None)
+    if deadline is None:return 50.0
+    remaining=deadline-time.monotonic()
+    if remaining<=0:raise APIError("Node work deadline reached; refresh, reconcile payments before retrying.")
+    return min(50.0,remaining)
 CLI = Path.home() / "pcoin/build/bin/bitcoin-cli"
 DATA = Path.home() / "pcoin-data"
 PAGE = Path(__file__).with_name("Pbody-Wallet-1.0.html")
@@ -49,10 +60,11 @@ def satoshis(value):
 def rpc(method, *args, plain=False):
     if method not in {"getblockchaininfo","getblockhash","getnetworkinfo","getdeploymentinfo","getbestblockhash","validateaddress","getdescriptorinfo","deriveaddresses","scantxoutset","gettxout","getblock","getrawmempool","getmempoolinfo","getrawtransaction","decoderawtransaction","testmempoolaccept","sendrawtransaction"}:
         raise APIError("RPC outside mainnet wallet allowlist.")
-    command = [str(CLI), "-chain=main", "-datadir="+str(DATA), "-rpcconnect=127.0.0.1", "-rpcport=9443", "-rpcclienttimeout=45"]
+    remaining=rpc_remaining()
+    command = [str(CLI), "-chain=main", "-datadir="+str(DATA), "-rpcconnect=127.0.0.1", "-rpcport=9443", "-rpcclienttimeout="+str(max(1,min(45,int(remaining))))]
     command += [method, *map(str,args)]
     try:
-        p = subprocess.run(command, capture_output=True, text=True, timeout=50, check=True)
+        p = subprocess.run(command, capture_output=True, text=True, timeout=remaining, check=True)
     except (OSError, subprocess.SubprocessError) as e:
         print(f"RPC {method} failed: {type(e).__name__}", flush=True)
         raise APIError(f"Node call {method} failed; check the mainnet node. Do not automatically retry a payment.") from None
@@ -139,30 +151,46 @@ def public_range(xpub):
         descriptors.append({"desc":desc,"range":[0,RANGE_END]})
     return descriptors,paths
 
+def mempool_sequence():
+    r=rpc("getrawmempool","false","true")
+    if not isinstance(r,dict) or type(r.get("mempool_sequence")) is not int or r["mempool_sequence"]<0 or not isinstance(r.get("txids"),list):
+        raise APIError("Node lacks coherent mempool sequence; refresh.")
+    return r["mempool_sequence"]
+
 def scan(data):
     exact(data,["xpub"])
     descriptors,paths=public_range(account_xpub(data["xpub"]))
+    sequence=mempool_sequence()
     result=rpc("scantxoutset","start",json.dumps(descriptors,separators=(",",":")))
-    if not isinstance(result,dict) or not result.get("success") or not isinstance(result.get("unspents"),list) or len(result["unspents"])>100:
-        raise APIError("Scan failed or exceeds the 100-output operational limit.")
-    tip=hash64(result.get("bestblock"))
-    unspents=[]
+    if not isinstance(result,dict) or result.get("success") is not True or not isinstance(result.get("unspents"),list) or len(result["unspents"])>MAX_SCAN_OUTPUTS:
+        raise APIError("Scan failed or exceeds the 500-output operational limit.")
+    tip=hash64(result.get("bestblock"));height=result.get("height")
+    if type(height) is not int or height<1:raise APIError("Invalid scan height.")
+    unspents=[];seen=set();change_seen=set();total=0
     for u in result["unspents"]:
-        if u.get("coinbase") is not False: continue
-        n=u.get("vout")
-        if type(n) is not int or not 0<=n<=0xffffffff: raise APIError("Invalid node output index.")
-        # Exclude UTXOs already spent by a mempool transaction.
-        live=rpc("gettxout",hash64(u.get("txid")),n,"true")
-        if live is None: continue
-        if live.get("bestblock")!=tip: raise APIError("Chain tip changed; refresh the balance.")
-        if live.get("coinbase") is not False or live.get("confirmations",0)<1: continue
-        if live.get("scriptPubKey",{}).get("hex")!=u.get("scriptPubKey") or Decimal(str(live.get("value")))!=Decimal(str(u.get("amount"))):
-            raise APIError("UTXO scan disagrees with the live node.")
+        if not isinstance(u,dict):raise APIError("Invalid scan output.")
+        n=u.get("vout");h=u.get("height");coinbase=u.get("coinbase")
+        t=hash64(u.get("txid"))
+        if type(n) is not int or not 0<=n<=0xffffffff or type(h) is not int or not 1<=h<=height or type(coinbase) is not bool or (t,n) in seen:
+            raise APIError("Invalid or duplicate node output.")
+        seen.add((t,n))
         path=paths.get(u.get("scriptPubKey"))
         if path is None:raise APIError("Scan returned script outside recovery range.")
+        if path[0]==1:change_seen.add(path[1])
+        value=satoshis(u.get("amount"));total+=value
+        if value<=0 or total>2100000000000000:raise APIError("Invalid scan value.")
+        # Check actual node UTXO and mempool status before exposing an input.
+        live=rpc("gettxout",t,n,"true")
+        if live is None:continue
+        if not isinstance(live,dict) or live.get("bestblock")!=tip:raise APIError("Chain tip changed; refresh the balance.")
+        conf=live.get("confirmations")
+        if type(conf) is not int or conf!=height-h+1 or type(live.get("coinbase")) is not bool or live.get("coinbase")!=coinbase or live.get("scriptPubKey",{}).get("hex")!=u.get("scriptPubKey") or satoshis(live.get("value"))!=value:
+            raise APIError("UTXO scan disagrees with the live node.")
+        if not eligible_output(coinbase,conf):continue
         unspents.append({**{k:u[k] for k in ("txid","vout","scriptPubKey","amount","coinbase","height")},"branch":path[0],"index":path[1]})
-    if rpc("getbestblockhash",plain=True)!=tip: raise APIError("Chain tip changed; refresh the balance.")
-    return {"success":True,"height":result["height"],"bestblock":tip,"range_end":RANGE_END,"unspents":unspents}
+    if rpc("getbestblockhash",plain=True)!=tip or mempool_sequence()!=sequence or rpc("getbestblockhash",plain=True)!=tip:raise APIError("Chain or mempool changed; refresh the balance.")
+    payment_journal.note_change_seen(sys.modules[__name__],data["xpub"],change_seen)
+    return {"success":True,"height":height,"bestblock":tip,"range_end":RANGE_END,"unspents":unspents}
 
 def history(data, info):
     exact(data,["xpub","before","anchor"])
@@ -274,13 +302,13 @@ def dispatch(path,data):
         except APIError:pq={"state":"unknown","activation":24000,"reason":"Deployment RPC unavailable."}
         return {"chain":"main","height":info["blocks"],"genesis_verified":True,"pq":pq,"mainnet_spending":True,"pq_spending":False}
     if path=="/api/pending-view":return pending_view.snapshot(sys.modules[__name__],data,info)
-    if path=="/api/scan":return payment_journal.filter_scan(sys.modules[__name__],data,scan(data))
+    if path=="/api/scan":return payment_journal.filter_scan(sys.modules[__name__],data,scan(data),info)
     if path=="/api/history":return history(data,info)
-    if path in {"/api/check","/api/broadcast","/api/pending","/api/release-pending"}:
+    if path in {"/api/check","/api/broadcast","/api/pending","/api/release-pending","/api/change-allocate"}:
         return payment_journal.dispatch(sys.modules[__name__],path,data,info)
     raise APIError("Unknown endpoint.")
 
-ROUTES={"/api/pending-view","/api/status","/api/scan","/api/history","/api/check","/api/broadcast","/api/pending","/api/release-pending","/api/chat-send","/api/chat-pull"}
+ROUTES={"/api/change-allocate","/api/pending-view","/api/status","/api/scan","/api/history","/api/check","/api/broadcast","/api/pending","/api/release-pending","/api/chat-send","/api/chat-pull"}
 
 assert ROUTES == WALLET_ROUTES | {"/api/status","/api/chat-send","/api/chat-pull"}, "Classify every public route before use"
 
@@ -364,8 +392,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(429,{"error":"Replay or session request limit; refresh if needed."})
             if not WORK.acquire(False):
                 return self.reply(503,{"error":"Node busy. Refresh before retrying; reconcile payments first."})
-            try:result=dispatch(self.path,data)
-            finally:WORK.release()
+            try:
+                RPC_CONTEXT.deadline=time.monotonic()+RPC_BUDGET_SECONDS
+                result=dispatch(self.path,data)
+            finally:
+                del RPC_CONTEXT.deadline
+                WORK.release()
             self.reply(200,result)
         except APIError as e: self.reply(400,{"error":str(e)})
         except (ValueError,UnicodeError,RecursionError): self.reply(400,{"error":"Malformed JSON."})
@@ -375,12 +407,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(500,{"error":"Wallet API failure; check server and node, do not retry a payment blindly."})
 
 def main():
+    if sys.argv[1:]==["--initialize-journal"]:
+        payment_journal.initialize(sys.modules[__name__])
+        print("Initialized new private payment journal. Never use this command to replace missing previous state.",flush=True)
+        return
+    if sys.argv[1:]:sys.exit("Unknown command line option.")
     if not CLI.is_file() or not DATA.is_dir() or not PAGE.is_file():
         sys.exit("Missing PCoin binary, Mainnet data directory or companion HTML.")
     try:
+        payment_journal.REQUIRE_EXISTING=True
+        d=payment_journal.db(sys.modules[__name__])
+        try:
+            if d.execute("PRAGMA quick_check").fetchone()!=("ok",):raise APIError("Payment journal integrity check failed.")
+        finally:d.close()
         info=check_chain()
         server=BoundedServer((HOST,PORT),Handler)
-    except (APIError,OSError) as e: sys.exit(str(e))
+    except (APIError,OSError,sqlite3.Error) as e: sys.exit(str(e))
     print(f"Pbody 1.1 Preview | Mainnet height {info['blocks']} | {ORIGIN}/",flush=True)
     print("Loopback upstream only; independent sessions and account proofs enabled. No RPC exposed.",flush=True)
     try: server.serve_forever()

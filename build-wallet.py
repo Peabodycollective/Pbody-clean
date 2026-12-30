@@ -90,3 +90,18 @@ page.write_text(html.replace(marker,project_license+marker,1))
 
 # Public HTTPS/session/ownership boundary.
 runpy.run_path("apply-public-ui.py")
+
+# Stage 2B bounded selection and mature coinbase policy.
+runpy.run_path("apply-stage2b-ui.py")
+
+# Durable, locally verified change allocation.
+runpy.run_path("apply-change-ui.py")
+
+# Community beta presentation-only cleanup.
+runpy.run_path("apply-beta-ui.py")
+
+# Consolidated hosted-service terms and privacy notice.
+runpy.run_path("apply-legal-ui.py")
+
+# Require password again for sensitive phrase reveal; acknowledge risk locally each unlock.
+runpy.run_path("apply-recovery-guard.py")

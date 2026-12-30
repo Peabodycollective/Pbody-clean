@@ -8,8 +8,8 @@ T='a'*64; X='1'*64; Y='2'*64; A='3'*64; B='4'*64
 S='0014'+'a'*40; C='0014'+'b'*40; OTHER='0014'+'c'*40
 height=22925
 info={"blocks":height,"bestblockhash":T}
-def u(tx,n,s,v,coin=False):
-    return {"txid":tx,"vout":n,"amount":v,"scriptPubKey":s,"coinbase":coin}
+def u(tx,n,s,v,coin=False,h=height):
+    return {"txid":tx,"vout":n,"amount":v,"scriptPubKey":s,"coinbase":coin,"height":h}
 def tx(t,ins,outs):
     return {"txid":t,"vin":[{"txid":p,"vout":n} for p,n in ins],
         "vout":[{"n":n,"value":v,"scriptPubKey":{"hex":s}} for n,(s,v) in enumerate(outs)]}
@@ -61,9 +61,12 @@ assert core.read()["rows"][0]["fee_sat"] is None
 core.coins=[u(A,1,C,7.99999),u(Y,0,S,.01),u(B,0,S,5)]
 core.pool={};check(core,13.00999,0,0,13.00999)
 # Coinbase displayed separately, never spendable here.
-core.coins.append(u('6'*64,0,S,2,True));check(core,13.00999,0,0,15.00999,mining=2)
+core.coins.append(u('6'*64,0,S,2,True,height-98));check(core,13.00999,0,0,15.00999,mining=2)
+core.coins[-1]=u('6'*64,0,S,2,True,height-99);check(core,15.00999,0,0,15.00999)
+# Reorganization back below maturity must immediately exclude reward.
+core.coins[-1]=u('6'*64,0,S,2,True,height-98);check(core,13.00999,0,0,15.00999,mining=2)
 core.tip='b'*64;reject(core);core.tip=T
 core.last_seq=9;reject(core)
 core.pool={f'{i:064x}':None for i in range(view.MAX_POOL+1)};reject(core)
 core.pool={A:tx(A,[(X,0)],[(C,1)]),B:tx(B,[(X,0)],[(C,1)])};reject(core)
-print("PASS: confirmed and pending accounting; outgoing change, fees, chained mempool outputs, incoming, dropped/held inputs, confirmation, coinbase exclusion, tip/sequence changes and bounded snapshots.")
+print("PASS: confirmed and pending accounting; outgoing change, fees, chained mempool outputs, incoming, dropped/held inputs, confirmation, coinbase maturity boundary and rollback, tip/sequence changes and bounded snapshots.")
