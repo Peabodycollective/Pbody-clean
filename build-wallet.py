@@ -105,3 +105,6 @@ runpy.run_path("apply-legal-ui.py")
 
 # Require password again for sensitive phrase reveal; acknowledge risk locally each unlock.
 runpy.run_path("apply-recovery-guard.py")
+
+# First community review: authenticated relay and clear limitations.
+runpy.run_path("apply-community-review.py")

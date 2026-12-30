@@ -3,7 +3,7 @@
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
 import threading
-from public_boundary import Boundary, DOMAIN, LOCAL, WALLET_ROUTES, COST, HEX, proof_digest, verify_proof
+from public_boundary import Boundary, DOMAIN, LOCAL, WALLET_ROUTES, COST, HEX, proof_digest, verify_proof, verify_chat_frame
 from pathlib import Path
 from decimal import Decimal
 import mainnet_readonly
@@ -243,6 +243,8 @@ RELAY_DIR = Path.home() / ".local/share/pbody-mainnet-relay"
 RELAY_TTL = 7*86400
 RELAY_PER_BOX = 100
 RELAY_MAX = 2000
+RELAY_PER_SENDER = 100
+RELAY_PER_SENDER_HOUR = 30
 
 def relay_hex(x,n=None,maxlen=None):
     if not isinstance(x,str) or (n is not None and len(x)!=n) or (maxlen is not None and not 32<=len(x)<=maxlen) or len(x)%2 or not re.fullmatch(r"[0-9a-f]+",x):
@@ -251,11 +253,12 @@ def relay_hex(x,n=None,maxlen=None):
 
 def relay(path,data):
     if path=="/api/chat-send":
-        exact(data,["box","id","iv","cipher"])
-        box=relay_hex(data["box"],64); mid=relay_hex(data["id"],32)
-        iv=relay_hex(data["iv"],24); cipher=relay_hex(data["cipher"],maxlen=8192)
+        if not verify_chat_frame(data):raise APIError("Signed message frame required.")
+        box,mid,iv,cipher,sender,sig=(data[k] for k in ("box","id","iv","cipher","sender","signature"))
     else:
-        exact(data,["box"]); box=relay_hex(data["box"],64)
+        exact(data,["box","sender"]); box=relay_hex(data["box"],64)
+        sender=relay_hex(data["sender"],66)
+        if sender[:2] not in ("02","03"):raise APIError("Invalid messaging identity.")
     RELAY_DIR.mkdir(mode=0o700,parents=True,exist_ok=True)
     if RELAY_DIR.is_symlink() or RELAY_DIR.stat().st_uid!=os.getuid() or RELAY_DIR.stat().st_mode&0o077:
         raise APIError("Relay directory must be private and owned by the service user.")
@@ -271,22 +274,33 @@ def relay(path,data):
     try:
         with conn:
             conn.execute("CREATE TABLE IF NOT EXISTS messages(seq INTEGER PRIMARY KEY AUTOINCREMENT,box TEXT NOT NULL,id TEXT NOT NULL,iv TEXT NOT NULL,cipher TEXT NOT NULL,stored INTEGER NOT NULL,UNIQUE(box,id))")
+            cols={r[1] for r in conn.execute("PRAGMA table_info(messages)")}
+            if "sender" not in cols:conn.execute("ALTER TABLE messages ADD COLUMN sender TEXT")
+            if "signature" not in cols:conn.execute("ALTER TABLE messages ADD COLUMN signature TEXT")
             conn.execute("CREATE INDEX IF NOT EXISTS messages_box ON messages(box,seq)")
             conn.execute("CREATE INDEX IF NOT EXISTS messages_stored ON messages(stored)")
+            conn.execute("CREATE INDEX IF NOT EXISTS messages_sender ON messages(sender,stored)")
             conn.execute("DELETE FROM messages WHERE stored<=?",(now-RELAY_TTL,))
             if path=="/api/chat-send":
-                previous=conn.execute("SELECT iv,cipher FROM messages WHERE box=? AND id=?",(box,mid)).fetchone()
+                previous=conn.execute("SELECT iv,cipher,sender,signature FROM messages WHERE box=? AND id=?",(box,mid)).fetchone()
                 if previous:
-                    if previous!=(iv,cipher): raise APIError("Message ID conflict.")
+                    if previous!=(iv,cipher,sender,sig): raise APIError("Message ID conflict.")
                     return {"accepted":True,"id":mid}
-                # A mailbox is a rolling recent-history window; global limit rejects new messages.
-                conn.execute("DELETE FROM messages WHERE box=? AND seq NOT IN (SELECT seq FROM messages WHERE box=? ORDER BY seq DESC LIMIT ?)",(box,box,RELAY_PER_BOX-1))
-                if conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]>=RELAY_MAX:
+                # Legacy unsigned frames are retained until expiry but never returned as signed.
+                # Only the authenticated sender can affect their own quota; no mailbox eviction
+                # by a different sender. Reject on limits rather than delete someone else's data.
+                if conn.execute("SELECT COUNT(*) FROM messages WHERE sender=? AND stored>?",(sender,now-3600)).fetchone()[0]>=RELAY_PER_SENDER_HOUR:
+                    raise APIError("Messaging identity hourly limit reached.")
+                if conn.execute("SELECT COUNT(*) FROM messages WHERE sender=?",(sender,)).fetchone()[0]>=RELAY_PER_SENDER:
+                    raise APIError("Messaging identity storage limit reached; wait for expiry.")
+                if conn.execute("SELECT COUNT(*) FROM messages WHERE box=? AND sender=?",(box,sender)).fetchone()[0]>=RELAY_PER_BOX:
+                    raise APIError("Mailbox capacity reached; wait for expiry.")
+                if conn.execute("SELECT COUNT(*) FROM messages WHERE sender IS NOT NULL AND signature IS NOT NULL").fetchone()[0]>=RELAY_MAX:
                     raise APIError("Relay full; retry after older messages expire.")
-                conn.execute("INSERT INTO messages(box,id,iv,cipher,stored) VALUES(?,?,?,?,?)",(box,mid,iv,cipher,now))
+                conn.execute("INSERT INTO messages(box,id,iv,cipher,stored,sender,signature) VALUES(?,?,?,?,?,?,?)",(box,mid,iv,cipher,now,sender,sig))
                 return {"accepted":True,"id":mid}
-            rows=conn.execute("SELECT seq,id,iv,cipher,stored FROM messages WHERE box=? ORDER BY seq DESC LIMIT ?",(box,RELAY_PER_BOX)).fetchall()
-            return {"rows":[dict(zip(("seq","id","iv","cipher","stored"),r)) for r in reversed(rows)]}
+            rows=conn.execute("SELECT seq,id,iv,cipher,stored,sender,signature FROM messages WHERE box=? AND sender=? AND signature IS NOT NULL ORDER BY seq DESC LIMIT ?",(box,sender,RELAY_PER_BOX)).fetchall()
+            return {"rows":[dict(zip(("seq","id","iv","cipher","stored","sender","signature"),r)) for r in reversed(rows)]}
     finally: conn.close()
 
 
@@ -388,7 +402,11 @@ class Handler(BaseHTTPRequestHandler):
                 try:valid=verify_proof(data.get("xpub"),signatures[0],proof_digest(ORIGIN,csrf,self.path,nonce,raw),account_xpub)
                 except APIError:valid=False
                 if not valid:return self.reply(403,{"error":"Wallet ownership proof rejected."})
-            if not BOUNDARY.consume(sid,nonce,cost):
+            if self.path=="/api/chat-send":
+                if not verify_chat_frame(data):return self.reply(403,{"error":"Signed message frame required."})
+                if not BOUNDARY.admit_chat(BOUNDARY.client_ip(self.headers,self.client_address[0])):
+                    return self.reply(429,{"error":"Messaging rate limit; wait and retry unchanged message."})
+            if not BOUNDARY.consume(sid,nonce,cost,proven=self.path in WALLET_ROUTES or self.path=="/api/chat-send"):
                 return self.reply(429,{"error":"Replay or session request limit; refresh if needed."})
             if not WORK.acquire(False):
                 return self.reply(503,{"error":"Node busy. Refresh before retrying; reconcile payments first."})

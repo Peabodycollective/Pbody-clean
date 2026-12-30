@@ -13,8 +13,7 @@ No personal wallet or node credentials are distributed. No funds moved by tests.
   overwrites the client IP header; the upstream is not Internet-accessible.
 - Every browser receives an independently random session cookie plus a
   session-bound anti-CSRF token on the HTML page. The HTTPS cookie is
-  host-only, Secure, HttpOnly and SameSite=Strict. Four-hour fixed lifetime;
-  reload after expiry. Restart invalidates sessions, not wallet state.
+  host-only, Secure, HttpOnly and SameSite=Strict. Four-hour maximum lifetime; unproven sessions expire after ten minutes, proven sessions after 15 minutes of inactivity; reload after expiry. Restart invalidates sessions, not wallet state.
 - All wallet-specific requests carry a single-use random nonce and an ECDSA
   signature of SHA-256 over a domain-separated string containing the origin,
   CSRF token, exact route, nonce, and SHA-256 of the exact request body. The
@@ -24,18 +23,14 @@ No personal wallet or node credentials are distributed. No funds moved by tests.
   There is no new seed derivation, remote signing, password upload or custody.
   An arbitrary xpub alone never authorizes journal or wallet operations. Proofs
   are rejected if replayed, modified, cross-session or routed elsewhere.
-- Status requires a session but no wallet proof. Chat uses existing ECDH
-  derived mailbox capabilities, encrypted payloads and signed message
-  envelopes. A session is required; anyone who obtains a mailbox capability
-  remains able to access its ciphertext and submit frames to that mailbox.
+- Status requires a session but no wallet proof. Chat v2 uses pairwise ECDH-derived mailbox capabilities, encrypted payloads and signatures from the separate wallet-derived identity key. Sending requires a valid frame signature; receiver verifies against the expected contact identity. The relay exposes ciphertext to holders of the mailbox capability and sender identity. Old unsigned frames are not displayed. The server can link a sender pseudonym across mailboxes; no account xpub is required for chat.
   No claim of anonymity or forward secrecy.
-- Admission limits: 512 active sessions, 24 new sessions per observed IP
-  during their lifetime, 4096 proof nonces per session, bounded global/IP/
+- Admission limits: 512 total sessions, at most 128 unproven, 24 sessions per observed IP; unused sessions reclaimed without evicting proven sessions; 4096 proof nonces per session, bounded global/IP/
   session weighted budgets, maximum 12 upstream request threads, and a
   nonblocking single dispatch lock preserving existing node/journal
   serialization. Busy responses are deliberate; no automatic payment retry.
   The Caddy proxy must bound request duration. These are initial limits, not
-  a verified capacity rating. Distributed abuse can still exhaust capacity.
+  a verified capacity rating. Distributed or self-generated identity abuse can still exhaust capacity. Chat also has an IP admission budget, 30 messages per sender per hour, 100 retained per sender across all mailboxes (sending pauses until messages expire, up to seven days), and 2,000 signed messages globally. Older unsigned records expire separately; no sender can evict another sender’s messages.
 - The browser retains its original CSP script hash; deterministic build
   recalculates it. No CDN analytics, scripts or dependencies are fetched at
   runtime. HTTPS prevents ordinary transit tampering, but a compromised
@@ -49,9 +44,7 @@ No personal wallet or node credentials are distributed. No funds moved by tests.
 
 ## Deployment status
 
-The candidate is intended for the final HTTPS architecture with temporary
-operator-controlled access restrictions. Gatekeeping is separate from API
-authorization, not a security substitute. No mandatory personal accounts.
+The hosted wallet is publicly accessible for limited experimental beta. The operator retains emergency access restriction capability. Gatekeeping is separate from API authorization, not a security substitute. No mandatory personal accounts.
 This is not a certification of safety for unrestricted public funds.
 No server or DNS changes were performed by the candidate build.
 

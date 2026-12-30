@@ -1,13 +1,12 @@
 # Experimental beta — source review status
 
-This source candidate builds on the H3 private review revision. The UI includes
-a per-unlock risk acknowledgment and password reauthentication before revealing
-existing recovery words. The wallet script and CSP hash changed for these local
-controls; API, signing, payment journal, storage formats and network rules are
-unchanged. Prior evidence relates to the original H3 logic; the updated source
-candidate is not automatically the
-exact live hosted build until separately deployed. No formal human audit is
-claimed and source review is not authorization to expose a live wallet publicly.
+The H3 wallet is publicly accessible for limited experimental testing after an
+owner-authorized cutover. This candidate addresses the first community review:
+signed v2 chat frames, per-sender quotas and session admission changes. Both
+chat clients must update; earlier unsigned frames are not authenticated and are
+not displayed. Identity/contacts and vault/payment storage formats are unchanged.
+The matching hosted source ZIP identifies the live revision. No full audit is
+claimed and wider use is not encouraged until material findings are resolved.
 
 ## Community review
 
@@ -28,8 +27,8 @@ metadata. The journal retains account identifiers, transaction IDs, input
 outpoints, state, timestamps and allocated change indices for reconciliation;
 encrypted checkpoints contain this metadata. This is not anonymity or a promise
 of immediate deletion. Public chain history cannot be erased. Message payloads
-are encrypted, while traffic metadata and mailbox capabilities remain observable.
-Relay retention targets seven days; no forward secrecy or recipient-copy deletion
+are encrypted and signed, while traffic metadata, pseudonymous sender keys and mailbox capabilities remain observable. Contacts and message-read state are not encrypted.
+Relay retention targets seven days; 30 messages/hour and 100 retained per sender across contacts, with sending paused at capacity. No forward secrecy or recipient-copy deletion
 guarantee. No PQ spending or deposits.
 
 Scan limits, 20-input transaction limit, finite 0–999 recovery paths and allocator

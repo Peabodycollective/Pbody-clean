@@ -23,7 +23,7 @@ malware or device access can subvert local keys.
 - Core preflight, journal recorded before broadcast, unique txid and
   input reservation/reconciliation; bounded input and fee policy.
 - Mainnet genesis and sync checks, explicit PQ-disabled policy.
-- Encrypted message bodies and signed identity protocol; static ECDH
+- Encrypted message bodies, individually signed v2 relay frames, and signed identity protocol; static ECDH
   has no forward secrecy and relay metadata remains visible to the operator.
 - Separate pending account view with bounded coherent snapshot checks;
   it never authorizes spending pending funds.
@@ -32,9 +32,7 @@ malware or device access can subvert local keys.
 
 1. Server-side code delivery/dependency substitution: independently
    authenticated release distribution, dependencies, signatures and rollback.
-2. Public multi-user API: current token model is not public authorization
-   or isolation. Define rate/work limits, privacy retention, cross-account
-   data isolation, origin/TLS configuration, concurrency and abuse controls.
+2. Public multi-user API: ownership proofs, rate/work limits and isolation implemented; distributed resource exhaustion and self-created identity abuse remain residual risks. Monitor live use.
 3. Journal/reorganization: confirmed entries are not comprehensively
    revalidated across reorgs; recent-block reconciliation is bounded.
    Exercise restart, eviction, replacement, conflicts, retries and races.

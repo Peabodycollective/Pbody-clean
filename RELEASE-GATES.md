@@ -1,71 +1,48 @@
-# Release gates — current status
+# Release gates — current experimental beta
 
-## Before source-review publication (not mainnet launch)
+This file supersedes historical checklist status; archived evidence remains in
+HARDENING-STATUS.md, OPERATIONS-HARDENING.md and prior Git history. Public source
+and wallet access are not an assertion of production readiness or a full audit.
 
-- [x] Review snapshot selected: privately tested Stage 2A, not draft Stage 2B.
-- [x] Machine-specific installer and prior mainnet operation instructions excluded.
-- [x] Obsolete PQ payment control removed from generated classical UI.
-- [x] Documentation, threat model and security reporting policy drafted.
-- [x] Maintainer selected AGPL-3.0-only.
-- [ ] Confirm copyright attribution and rights to license the original code.
-- [x] Verify dependency archive hashes, embedded vendor code reproduction
-      and license notices (including micro-packed). Reconstructed pins, not
-      the original historical lockfile; see VENDOR-REPRODUCTION.md.
-- [ ] Enable and verify private vulnerability reporting in repository.
-- [x] Internal package review, tests and third-party provenance evidence.
-- [ ] Review corresponding-source completeness and plan for AGPL compliance
-      before public distribution; historical vault entry remains unavailable.
-- [ ] Final maintainer review, including contribution and dual-license policy.
-- [ ] Publish source-only community review after these gates close.
+## Completed evidence
 
-## Before any public mainnet service
+- [x] Exact public source repository, matching hosted candidate archive and
+  published license/notices; deterministic build and vendor reproduction.
+- [x] Private vulnerability reporting, protected main, pinned CI workflow,
+  read-only workflow permissions and secret scanning.
+- [x] Owner private wallet acceptance and public HTTPS cutover; loopback-only
+  wallet/RPC, restricted proxy admin, exact served wallet and archive, API denial
+  without session/ownership proof, monitor and rollback verified.
+- [x] Offline transaction, signing, accounting, change and recovery regressions;
+  isolated real PCoin Core Regtest maturity, confirmation, restart, reorg and
+  conflicting-spend scenarios (not a live load test).
+- [x] Encrypted checkpoint transfer and pre-migration isolated recovery drill;
+  daily encrypted backups, hourly relay expiry and local five-minute monitoring.
+- [x] First independent community source review received: no discovered outsider
+  fund/key theft in examined code, simulated regressions passed, concrete
+  messaging and session findings reported. Not a comprehensive audit.
 
-- [ ] Verify incoming/outgoing pending activity, transition to confirmed,
-      realistic multi-wallet use, dropped/replaced/conflicting transactions,
-      deep reorgs and browser/server restart/restore; preserve reservations.
-- [ ] Industry-informed coin selection, scalable discovery, fresh change
-      addresses and recovery indexing, coinbase maturity, large UTXO sets,
-      consolidation and explicit handling of operational limits.
-- [ ] Prove encrypted backup/protocol compatibility across clean browsers
-      and devices; verify supported receive/send formats.
-- [ ] Resolve or rigorously characterize failed upstream Core tests; verify
-      binary provenance, independent chain agreement and PQ activation
-      behavior. pc1z remains excluded unless separately validated.
-- [ ] Independent crypto, dependency and adversarial security assessment;
-      fix findings and rerun tests.
-- [ ] Production domain/TLS, per-user security, abuse limits, privacy,
-      least privilege, private RPC, safe logs, backups, recovery exercises.
-- [ ] Provide prominent source access for the exact hosted revision; confirm
-      corresponding-source and license notices under AGPL.
-- [ ] Signed releases, authenticated distribution and documented rollback.
-- [ ] Limited mainnet beta; review risks and feedback before public release.
+## First review remediation candidate (deployment separately verified)
 
-## Current private-preview limits
+- Signed v2 relay frames, sender verification on receipt and server-side sender/
+  IP quotas; old unsigned messages are not displayed. Both clients must update.
+- Ten-minute unused-session and 15-minute proven idle expiry, bounded unproven pool with reclamation.
+  Distributed abuse remains possible; local monitoring and access rollback retained.
+- Accurate public-beta and contact storage disclosures; warn about abandoned
+  change-index allocations and external recovery scan gaps. Do not recycle indices
+  without proving that signed/pending transactions cannot conflict.
 
-100 matched confirmed outputs, 20 inputs per transaction, recovery
-indices 0–999 per branch, fixed change index 0, fee policy 1–10 sat/vB
-with preflight and absolute cap, native P2WPKH only, coinbase excluded
-from spendable funds. Pending view max 128 mempool transactions / 5,000
-input/output records. These are private-preview bounds, not consensus
-limits. Exceeding a bound must fail explicitly, not show a false zero.
+## Outstanding / before wider production use
 
-Stage 2B is draft work (not deployed or included): increased UTXO
-capacity and bounded fee-aware selection. Neither stage is public-ready.
+- [ ] Review exact remediation revision and confirm deployment; resolve material
+  findings. Full independent crypto/dependency assessment remains outstanding.
+- [ ] Record final clean-device seed/backup recovery and actual post-H3 checkpoint
+  drill, signed release provenance, ongoing recovery/rollback evidence.
+- [ ] Continue monitoring load, relay capacity, journal/disk growth, stale node
+  and uncertain submissions. External notifications deferred for supervised beta.
+- [ ] Review remaining upstream Core test discrepancies and corresponding-source
+  rights/completeness, including missing historical entry and original lockfile.
+- [ ] PQ spending/deposits excluded until independently validated; not a beta gate.
 
-## HTTPS boundary update
-
-- [x] Implemented independently scoped sessions, signed account-specific
-      requests, replay resistance and bounded API admission.
-- [x] Synthetic HTTP isolation and browser signature integration tests.
-- [ ] Verify live proxy configuration, origin, HTTPS cookie, certificate,
-      source download, gate behavior and direct-port isolation.
-- [ ] Cross-device tests with dedicated wallets; restore, send, receive,
-      pending and messaging. Independent review and other gates above remain.
-
-## Isolated H2 candidate (not deployed)
-
-See HARDENING-STATUS.md for implemented 500-output capacity, bounded selection and coinbase maturity policy, offline test evidence and remaining real-node integration and scalability gates. Fixed change, the 20-input bound and recovery range remain unchanged.
-
-## Isolated H3 candidate (not deployed)
-
-Durable change allocation, bounded node work, explicit journal state protection, browser stale-response handling and encrypted checkpoint/drill tooling are implemented. See HARDENING-STATUS.md and OPERATIONS-HARDENING.md. Real-node, live proxy, off-host restore, dependencies and independent assessment remain open.
+Use dedicated low-value wallets only. No broad promotion or production-safety
+claim. Current support and private reporting details are in SECURITY.md.
