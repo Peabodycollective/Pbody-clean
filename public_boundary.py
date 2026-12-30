@@ -13,8 +13,8 @@ SESSION_TTL = 4 * 3600
 MAX_SESSIONS = 512
 MAX_NONCES = 4096
 WALLET_ROUTES = frozenset(("/api/scan", "/api/history", "/api/check", "/api/broadcast",
-                          "/api/pending", "/api/release-pending", "/api/pending-view"))
-COST = {"/api/scan": 5, "/api/pending-view": 5, "/api/history": 8,
+                          "/api/pending", "/api/release-pending", "/api/pending-view", "/api/change-allocate"))
+COST = {"/api/change-allocate": 4, "/api/scan": 5, "/api/pending-view": 5, "/api/history": 8,
         "/api/check": 5, "/api/broadcast": 5, "/api/pending": 4,
         "/api/release-pending": 4, "/api/chat-send": 3, "/api/chat-pull": 2}
 HEX = re.compile(r"[0-9a-f]+\Z")

@@ -61,3 +61,11 @@ capacity and bounded fee-aware selection. Neither stage is public-ready.
       source download, gate behavior and direct-port isolation.
 - [ ] Cross-device tests with dedicated wallets; restore, send, receive,
       pending and messaging. Independent review and other gates above remain.
+
+## Isolated H2 candidate (not deployed)
+
+See HARDENING-STATUS.md for implemented 500-output capacity, bounded selection and coinbase maturity policy, offline test evidence and remaining real-node integration and scalability gates. Fixed change, the 20-input bound and recovery range remain unchanged.
+
+## Isolated H3 candidate (not deployed)
+
+Durable change allocation, bounded node work, explicit journal state protection, browser stale-response handling and encrypted checkpoint/drill tooling are implemented. See HARDENING-STATUS.md and OPERATIONS-HARDENING.md. Real-node, live proxy, off-host restore, dependencies and independent assessment remain open.

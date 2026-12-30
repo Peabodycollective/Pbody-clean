@@ -59,3 +59,7 @@ remains capability-based. Rate and concurrency limits are bounded but are not
 proof of Internet-scale availability; hosting/proxy compromise and distributed
 resource exhaustion still matter. Live proxy verification and external audit
 remain open.
+
+## Isolated hardening candidate update
+
+H1 revalidates recorded confirmations and reserves orphaned transaction inputs; H2 checks coinbase maturity, consistent scan evidence and bounded selection. Offline tests are not real-node reorg, multi-user load or independent security evidence.

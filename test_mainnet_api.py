@@ -27,9 +27,9 @@ print("PASS: independent BIP143 ECDSA verification of all three browser signatur
 tmp=tempfile.TemporaryDirectory();j.DIR=Path(tmp.name)/"journal";c.RELAY_DIR=Path(tmp.name)/"relay"
 xpub=first["payload"]["xpub"];assert c.account_xpub(xpub)==xpub
 src=c.witness_script(f["source"]);high=c.witness_script(f["high"]);dest=c.witness_script(f["destination"]);chg=f["change"]
-paths={src:(0,0),high:(0,999),chg:(1,0)}
+paths={src:(0,0),high:(0,999),f["changeFirst"]:(1,1),chg:(1,2)}
 c.public_range=lambda k:([],paths)
-tip="a"*64;state={"chain":"main","genesis":CHAIN["main"]["genesis"],"reject":False,"changed":False,"lose":False,"pool":[]}
+tip="a"*64;state={"chain":"main","genesis":CHAIN["main"]["genesis"],"reject":False,"changed":False,"lose":False,"pool":[],"sequence_calls":0,"sequence_change":False}
 calls=[];coins={}
 def load(record):
     coins.clear()
@@ -45,7 +45,7 @@ def rpc(method,*args,**kw):
     if method=="getbestblockhash":return "b"*64 if state["changed"] else tip
     if method=="gettxout":
         u=coins.get((args[0],args[1]))
-        return {"bestblock":tip,"confirmations":1,"coinbase":False,"scriptPubKey":{"hex":u["scriptPubKey"]},"value":u["amount"]} if u else None
+        return {"bestblock":tip,"confirmations":22387-u["height"]+1,"coinbase":u["coinbase"],"scriptPubKey":{"hex":u["scriptPubKey"]},"value":u["amount"]} if u else None
     if method=="scantxoutset":return {"success":True,"height":22387,"bestblock":tip,"unspents":[{k:v for k,v in u.items() if k not in ("branch","index")} for u in coins.values()]}
     if method=="decoderawtransaction":
         r=records[args[0]]["wire"];return {"version":2,"locktime":0,"txid":r["txid"],"vsize":r["vsize"],"vin":[{**u,"sequence":0xffffffff,"scriptSig":{"hex":""},"txinwitness":ws} for u,ws in zip(r["inputs"],r["ws"])],"vout":[{"n":i,"value":o["sat"]/1e8,"scriptPubKey":{"hex":o["script"]}} for i,o in enumerate(r["outputs"])]}
@@ -55,7 +55,11 @@ def rpc(method,*args,**kw):
         p=records[args[0]]["payload"];assert any(e[0]==p["txid"] for e in j.entries(c,j.wallet(c,xpub)));state["pool"].append(p["txid"])
         if state["lose"]:raise c.APIError("Lost response")
         return p["txid"]
-    if method=="getrawmempool":return state["pool"]
+    if method=="getrawmempool":
+        if args==("false","true"):
+            state["sequence_calls"]+=1
+            return {"txids":state["pool"],"mempool_sequence":state["sequence_calls"] if state["sequence_change"] else 1}
+        return state["pool"]
     if method=="getblock":return {"hash":tip,"height":22387,"tx":[first["wire"]["txid"],second["wire"]["txid"]],"previousblockhash":tip}
     raise AssertionError(method)
 c.rpc=rpc
@@ -64,8 +68,36 @@ def reject(f):
     except c.APIError:pass
     else:raise AssertionError("Unsafe request accepted")
 p=first["payload"];q=second["payload"]
+# An abandoned first preview must never be reused.
+assert c.dispatch("/api/change-allocate",{"xpub":xpub,"recipient":f["destination"]})["index"]==1
+assert c.dispatch("/api/change-allocate",{"xpub":xpub,"recipient":f["destination"]})=={"index":2,"script":chg}
+reject(lambda:c.dispatch("/api/broadcast",p)) # even valid signed tx needs bound preflight
+reject(lambda:c.dispatch("/api/check",{**p,"change_index":1}))
+reject(lambda:c.dispatch("/api/check",{**p,"change_index":0}))
+reject(lambda:c.dispatch("/api/check",{**p,"change_index":1000}))
 assert c.dispatch("/api/scan",{"xpub":xpub})["unspents"][1]["index"]==999
+state["sequence_change"]=True
+reject(lambda:c.dispatch("/api/scan",{"xpub":xpub}))
+state["sequence_change"]=False
+mature=next(u for u in coins.values() if u["coinbase"])
+assert mature["height"]==22387-99
+mature["height"]+=1
+assert all(not u["coinbase"] for u in c.dispatch("/api/scan",{"xpub":xpub})["unspents"])
+reject(lambda:c.dispatch("/api/check",p))
+mature["height"]-=1
 assert c.dispatch("/api/check",p)["submitted"] is False
+# Capacity boundary with 500 coherent outputs, then fail closed at 501.
+original=dict(coins);coins.clear()
+sample=next(iter(original.values()))
+for i in range(500):
+    u={**sample,"txid":f"{i+1000:064x}","vout":0,"coinbase":False,"amount":0.01}
+    coins[(u["txid"],0)]=u
+assert len(c.dispatch("/api/scan",{"xpub":xpub})["unspents"])==500
+u={**sample,"txid":"9"*64,"vout":0,"coinbase":False,"amount":0.01}
+coins[(u["txid"],0)]=u
+reject(lambda:c.dispatch("/api/scan",{"xpub":xpub}))
+coins.clear();coins.update(original)
+
 for k,v in [("amount_sat",p["amount_sat"]+1),("recipient",f["source"]),("fee_sat",100001)]:
     reject(lambda:c.dispatch("/api/broadcast",{**p,k:v}))
 for k,v in [("chain","regtest"),("genesis","b"*64),("reject",True),("changed",True)]:

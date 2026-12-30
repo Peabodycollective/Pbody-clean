@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mw42AsUMVuOMPxMy1RLBJ+n4Q9X+H6AFj71kWp6PRas='; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TquTCAiPKX1GNZIZry5LGFBhgSKyt4R6/83D6f76bJ4='; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="pbody-session" content="__PBODY_SESSION_TOKEN__">
 <meta name="referrer" content="no-referrer">
 <title>Pbody Wallet 1.1 Preview · Mainnet Review</title>
@@ -17,7 +17,7 @@
 <section><h2>Open encrypted backup</h2><label>Choose your Pbody Mainnet backup file<input id="import" type="file" accept=".json,application/json"></label></section></div>
 <section id="setup" hidden><h2>Back up your wallet</h2><p>Record these recovery words. They restore your addresses independently of your encryption password.</p><div id="words" class="phrase"></div><label>Re-enter the entire phrase<textarea id="confirmWords" rows="4" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea></label><label>New vault password (14+ characters)<input id="newPass" type="password" autocomplete="new-password" maxlength="256"></label><label>Repeat password<input id="repeatPass" type="password" autocomplete="new-password" maxlength="256"></label><div class="row"><button id="save" class="primary">Encrypt & open vault</button><button id="cancel">Cancel</button></div></section>
 <section id="locked" hidden><h2>Unlock your vault</h2><p>Your backup is encrypted. Unlock with the password you created.</p><label>Password<input id="unlockPass" type="password" autocomplete="off" maxlength="256"></label><div class="row"><button id="unlock" class="primary">Unlock</button><button id="export1">Download encrypted backup</button><button id="remove">Remove local wallet</button></div></section>
-<div id="unlocked" hidden><div class="row"><span class="chip">Mainnet Review</span><button id="lock">Lock wallet</button></div><nav class="wallet-nav" aria-label="Wallet navigation"><button id="tab-overview">Overview</button><button id="tab-send">Send</button><button id="tab-activity">Activity</button><button id="tab-contacts">Contacts</button><button id="tab-identity">Identity</button><button id="tab-chat">Messages</button><button id="tab-vault">Vault</button></nav><div id="view-overview" hidden><section><div class="row"><h2 style="margin-right:auto">Available PCN</h2><button id="refresh" class="primary">Refresh balance</button></div><small id="nodeState">Not checked</small><div id="balance" style="font-size:36px;font-weight:700;letter-spacing:-1px;margin:10px 0">— PCN</div><p>Available funds are confirmed non-coinbase outputs only. No pending outputs are eligible for signing. Scans share only the account public key (xpub) with the Peabody node.</p><div class="addr"><strong>Observed wallet balance</strong><div id="observedTotal">— PCN</div><small id="pendingSummary">Pending accounting not checked.</small><p>Includes pending receipts, change, reserved and mining outputs. Not all funds are spendable.</p><small id="accountStatus">No snapshot yet.</small></div><div class="receive-grid"><div><small>Receive address</small><code id="receiveAddress"></code><p>Scan the QR with another compatible Regwallet.</p></div><canvas id="qrCanvas" class="qr" aria-label="QR code of receive address"></canvas></div><div class="row" style="margin-top:14px"><button id="copyReceive">Copy receive address</button></div></section>
+<div id="unlocked" hidden><div class="row"><span class="chip">Mainnet Review</span><button id="lock">Lock wallet</button></div><nav class="wallet-nav" aria-label="Wallet navigation"><button id="tab-overview">Overview</button><button id="tab-send">Send</button><button id="tab-activity">Activity</button><button id="tab-contacts">Contacts</button><button id="tab-identity">Identity</button><button id="tab-chat">Messages</button><button id="tab-vault">Vault</button></nav><div id="view-overview" hidden><section><div class="row"><h2 style="margin-right:auto">Available PCN</h2><button id="refresh" class="primary">Refresh balance</button></div><small id="nodeState">Not checked</small><div id="balance" style="font-size:36px;font-weight:700;letter-spacing:-1px;margin:10px 0">— PCN</div><p>Available funds are confirmed eligible outputs, including mature mining rewards. No pending outputs are eligible for signing. Scans share only the account public key (xpub) with the Peabody node.</p><div class="addr"><strong>Observed wallet balance</strong><div id="observedTotal">— PCN</div><small id="pendingSummary">Pending accounting not checked.</small><p>Includes pending receipts, change, reserved and mining outputs. Not all funds are spendable.</p><small id="accountStatus">No snapshot yet.</small></div><div class="receive-grid"><div><small>Receive address</small><code id="receiveAddress"></code><p>Scan the QR with another compatible Regwallet.</p></div><canvas id="qrCanvas" class="qr" aria-label="QR code of receive address"></canvas></div><div class="row" style="margin-top:14px"><button id="copyReceive">Copy receive address</button></div></section>
 </div><div id="view-send" hidden><section><h2>Send PCN</h2><label>Recipient (pc1q…)<input id="recipient" spellcheck="false" placeholder="pc1q…"></label><div class="grid"><label>Amount PCN (blank = send available balance up to 20 inputs)<input id="sendAmount" inputmode="decimal" placeholder="1.00000000"></label><label>Fee rate (sat/vB)<select id="feeRate"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select></label></div><button id="previewTx" class="primary">Preview transaction</button><div id="reviewBox" hidden class="notice"><h2>Review before signing</h2><pre id="review" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button id="signTx" class="primary">Approve & sign locally</button></div></section>
 <section id="signedBox" hidden><h2>Signed transaction</h2><p id="signedMeta" class="addr"></p><details><summary>View signed hex</summary><textarea id="rawTx" readonly rows="4" spellcheck="false"></textarea></details><button id="submitTx" class="primary" style="margin-top:12px">Submit to Mainnet</button><p>Peabody independently checks mempool acceptance before submission. No recovery words or private keys are sent.</p></section>
 <section><h2>Transaction confirmation</h2><label>Last transaction ID<input id="lastTx" readonly spellcheck="false" maxlength="64"></label><div class="row"><button id="mine">Check pending transactions</button><span id="txStatus" role="status" class="chip">No transaction selected</span></div><p>Natural Mainnet confirmation. Pending inputs stay reserved until reconciled. Other confirmed outputs remain available.</p><div id="pendingList"></div></section>
@@ -50,7 +50,7 @@
 <div id="view-vault" hidden><section><div class="row"><h2 style="margin-right:auto">Key management</h2></div><p>Mainnet classical wallet. Addresses and signatures are derived locally.</p><div class="row"><button id="export2" class="primary">Download encrypted backup</button><button id="reveal">Show / hide recovery phrase</button></div><div id="revealed" class="phrase" hidden></div></section>
 <section><h2>Network compatibility</h2><p>Mainnet classical payments enabled. PQ deposits and spending remain disabled.</p><button id="checkProtocol">Check connected node</button><p id="protocolStatus" role="status">Not checked in this session.</p></section><section><h2>Verify your backup</h2><p>Check a downloaded encrypted wallet backup without importing it, overwriting this wallet or sending anything to Peabody.</p><label>Encrypted backup file<input id="verifyBackupFile" type="file" accept=".json,application/json"></label><label>Backup password<input id="verifyBackupPass" type="password" autocomplete="off" maxlength="256"></label><button id="verifyBackup" class="primary">Verify recovery</button><p id="backupResult" role="status">Not verified in this session.</p><small>Checks the recovered phrase against the unlocked wallet. Contacts and message history are not included in this backup.</small></section><section><h2>Derived Regaddresses</h2><p>First three addresses for reference. Derive any address in the recovery range locally to test recovery.</p><div class="grid"><label>Branch<select id="recoveryBranch"><option value="0">Receive</option><option value="1">Change</option></select></label><label>Index (0–999)<input id="recoveryIndex" type="number" min="0" max="999" step="1" value="999"></label></div><button id="recoveryDerive">Derive address</button><code id="recoveryAddress"></code><button id="recoveryCopy">Copy derived address</button><div id="addresses"></div><details><summary>Account public key (Mainnet xpub)</summary><code id="publicKey"></code><p>Public keys can reveal wallet activity. Do not post them publicly.</p></details></section></div></div>
 
-<details class="panel"><summary>Technical details and limitations</summary><p>Mainnet classical BIP84 account m/84'/9444'/0'. Receive/change 0–999; fixed change index 0. Confirmed non-coinbase UTXOs only, up to 100 matches and 20 inputs per transaction. Full balance scans share the account public xpub with the Peabody node. No arbitrary funding cap or one-time authorization. Fee policy limits remain. PQ payment disabled until separately validated; no PQ deposits. Mainnet contacts and signed encrypted messages use separate mainnet identity paths and namespaces. HTTPS or local development origin; not independently audited. Protect your backup and browser. JavaScript cannot guarantee memory erasure. Relay retention seven days and 100 per direction, no forward secrecy.</p><details><summary>Pbody project license — AGPLv3</summary><p><a href="/source.zip" download>Download the corresponding source for this hosted build</a> (HTTPS deployment).</p><p>Original Pbody project code: AGPL-3.0-only. Maintained by Peabody Collective. See accompanying source and NOTICE.md. Third-party components retain their own licenses.</p><pre style="white-space:pre-wrap">                    GNU AFFERO GENERAL PUBLIC LICENSE
+<details class="panel"><summary>Technical details and limitations</summary><p>Mainnet classical BIP84 account m/84'/9444'/0'. Receive/change 0–999; change indices 1–999 allocated durably per account; index 0 remains recoverable. Confirmed eligible outputs, including mature coinbase rewards (100 confirmations for next-block spending), up to 500 matches and 20 inputs per transaction. Full balance scans share the account public xpub with the Peabody node. No arbitrary funding cap or one-time authorization. Fee policy limits remain. PQ payment disabled until separately validated; no PQ deposits. Mainnet contacts and signed encrypted messages use separate mainnet identity paths and namespaces. HTTPS or local development origin; not independently audited. Protect your backup and browser. JavaScript cannot guarantee memory erasure. Relay retention seven days and 100 per direction, no forward secrecy.</p><details><summary>Pbody project license — AGPLv3</summary><p><a href="/source.zip" download>Download the corresponding source for this hosted build</a> (HTTPS deployment).</p><p>Original Pbody project code: AGPL-3.0-only. Maintained by Peabody Collective. See accompanying source and NOTICE.md. Third-party components retain their own licenses.</p><pre style="white-space:pre-wrap">                    GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
 
  Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
@@ -15219,7 +15219,7 @@ zoo`.split("\n");
         return async () => {
           if (!ready || busy) return;
           busy = true;
-          document.querySelectorAll("button,input,textarea,select").forEach((x) => x.disabled = true);
+          document.querySelectorAll("button,input,textarea,select").forEach((x) => {if(x!==$("lock")||!current)x.disabled = true;});
           try {
             await fn();
           } catch (e) {
@@ -15340,12 +15340,12 @@ zoo`.split("\n");
       const RANGE_END=999;
       function pathValid(p){return p&&[0,1].includes(p.branch)&&Number.isInteger(p.index)&&p.index>=0&&p.index<=RANGE_END;}
       function scanPaths(scan){
-        if(scan.success!==true||scan.range_end!==RANGE_END||!Array.isArray(scan.unspents)||scan.unspents.length>100||!Number.isSafeInteger(scan.height)||scan.height<1||!/^([a-f0-9]{64})$/.test(scan.bestblock||""))throw Error("Invalid or incomplete recovery scan.");
+        if(scan.success!==true||scan.range_end!==RANGE_END||!Array.isArray(scan.unspents)||scan.unspents.length>500||!Number.isSafeInteger(scan.height)||scan.height<1||!/^([a-f0-9]{64})$/.test(scan.bestblock||""))throw Error("Invalid or incomplete recovery scan.");
         if(scan.unspents.some(u=>!pathValid(u)))throw Error("Scan contains invalid derivation path.");
-        return [...scan.unspents,{branch:1,index:0}];
+        return scan.unspents;
       }
       function withKeys(m,fn,paths=[{branch:0,index:0}]){
-        if(!Array.isArray(paths)||paths.length>101||paths.some(p=>!pathValid(p)))throw Error("Invalid or oversized key derivation request.");
+        if(!Array.isArray(paths)||paths.length>501||paths.some(p=>!pathValid(p)))throw Error("Invalid or oversized key derivation request.");
         const seed=mnemonicToSeedSync(checked(m),""),keys=[];
         try{let k=HDKey.fromMasterSeed(seed);keys.push(k);
           for(const i of [84,9444,0]){k=k.deriveChild(i+2147483648);keys.push(k);}
@@ -15373,15 +15373,88 @@ zoo`.split("\n");
       });
       $("recoveryCopy").onclick=exclusive(async()=>{if(!current||!$("recoveryAddress").textContent)throw Error("Derive a address first.");await navigator.clipboard.writeText($("recoveryAddress").textContent);note("Address copied.");});
       for(const id of ["recoveryIndex","recoveryBranch"])$(id).oninput=()=>$("recoveryAddress").textContent="";
-      function scanPlan(raw,dest,amount,rate,keys){dest=regAddress(dest);const sweep=amount==="";let send=sweep?0n:sats(amount);if(!sweep&&send<546n)throw Error("Minimum payment is 546 satoshis.");if(!/^(?:[1-9]|10)$/.test(String(rate)))throw Error("Fee rate must be an integer 1–10 sat/vB.");if(typeof raw!=="string"||raw.length>200000)throw Error("Scan data too large.");const data=JSON.parse(raw);if(data.success!==true||!Array.isArray(data.unspents)||data.unspents.length>500||!Number.isSafeInteger(data.height)||data.height<1||!/^([a-f0-9]{64})$/i.test(data.bestblock||""))throw Error("Paste the complete successful local scantxoutset JSON.");const seen=new Set(),coins=[];for(const u of data.unspents){if(!u||typeof u.scriptPubKey!=="string")throw Error("Malformed UTXO.");const owner=keys.find(k=>k.branch===u.branch&&k.index===u.index&&hexstr(k.script)===u.scriptPubKey.toLowerCase());if(!owner)throw Error("Scan contains an output outside this wallet.");if(!/^[a-f0-9]{64}$/i.test(u.txid||"")||!Number.isSafeInteger(u.vout)||u.vout<0||u.vout>0xffffffff)throw Error("Invalid outpoint.");const id=u.txid.toLowerCase()+":"+u.vout;if(seen.has(id))throw Error("Duplicate outpoint.");seen.add(id);if(!Number.isSafeInteger(u.height)||u.height<1||u.height>data.height)throw Error("Invalid UTXO height.");if(u.coinbase===true)continue;if(u.coinbase!==false)throw Error("Coinbase status missing; use the node's complete scan output.");const value=sats(u.amount);if(value<=0n)throw Error("Invalid UTXO value.");coins.push({txid:u.txid.toLowerCase(),vout:u.vout,value,script:hexstr(owner.script),branch:owner.branch,index:owner.index});}
-      coins.sort((a,b)=>a.value>b.value?-1:a.value<b.value?1:a.txid.localeCompare(b.txid)||a.vout-b.vout);let total=0n,fee=0n,change=0n;const selected=[];for(const coin of coins){selected.push(coin);total+=coin.value;if(total>MAX)throw Error("Invalid input total.");fee=BigInt(rate)*BigInt(11+69*selected.length+(sweep?31:62));if(sweep){if(selected.length>=20)break;continue;}change=total-send-fee;if(change>=546n)break;if(selected.length>=20)break;}if(sweep){send=total-fee;change=0n;}if(!selected.length||(sweep?send<546n:change<546n))throw Error("Insufficient confirmed non-coinbase funds including fee and change (or change would be dust).");if(fee>100000n)throw Error("Fee safety cap exceeded.");const changeKey=keys.find(k=>k.branch===1&&k.index===0);return {selected,total,send,fee,change,rate:Number(rate),dest,changeAddress:changeKey.address,height:data.height};}
+// Bounded P2WPKH effective-value selection. Existing local signer and Core
+// preflight remain authoritative. This is not Bitcoin Core's wallet solver.
+function selectCoins(coins, requested, rate, sweep) {
+  const maxSat=2100000000000000n, dust=546n, maxInputs=20, maxCoins=500;
+  if (!Array.isArray(coins)||coins.length>maxCoins||!Number.isInteger(rate)||rate<1||rate>10||
+      typeof requested!=="bigint"||requested<0n||requested>maxSat||(!sweep&&requested<dust)) throw Error("Invalid coin selection request.");
+  const perInput=69n*BigInt(rate), base=42n*BigInt(rate), changeCost=31n*BigInt(rate);
+  const totalValue=coins.reduce((sum,c)=>{
+    if(typeof c.value!=="bigint"||c.value<=0n||c.value>maxSat)throw Error("Invalid coin value.");
+    return sum+c.value;
+  },0n);
+  if(totalValue>maxSat)throw Error("Invalid wallet input total.");
+  const order=(a,b)=>a.value>b.value?-1:a.value<b.value?1:a.txid<b.txid?-1:a.txid>b.txid?1:a.vout-b.vout;
+  const candidates=coins.filter(c=>c.value>perInput).sort(order);
+  let best=null;
+  function consider(selected,total){
+    if(!selected.length||selected.length>maxInputs||total>maxSat)return;
+    const oneFee=base+perInput*BigInt(selected.length);
+    let fee,change,send=requested;
+    if(sweep){fee=oneFee;change=0n;send=total-fee;if(send<dust)return;}
+    else if(total===send+oneFee){fee=oneFee;change=0n;}
+    else{fee=oneFee+changeCost;change=total-send-fee;if(change<dust)return;}
+    if(fee>100000n)return;
+    // Long-term proxy: immediate fee plus cost of later spending change.
+    const score=fee+(change?perInput:0n);
+    const result={selected:selected.slice(),total,send,fee,change,score};
+    if(!best||score<best.score||(score===best.score&&(change<best.change||(change===best.change&&selected.length<best.selected.length))))best=result;
+  }
+  if(sweep){
+    const selected=candidates.slice(0,maxInputs);
+    consider(selected,selected.reduce((n,c)=>n+c.value,0n));
+  }else{
+    // Always try every singleton, largest-first prefix (safe fallback), and
+    // a smaller-first prefix. For fixed n, largest-first maximizes funding.
+    for(const coin of candidates)consider([coin],coin.value);
+    for(const list of [candidates,candidates.slice().reverse()]){
+      let set=[],sum=0n;
+      for(const c of list.slice(0,maxInputs)){set.push(c);sum+=c.value;consider(set,sum);}
+    }
+    // Bounded exact no-change search in effective-value space. No hidden
+    // added fee, no dust output; a feasible fallback survives search expiry.
+    const target=requested+base, values=candidates.map(c=>c.value-perInput);
+    let visits=0;
+    function walk(i,selected,eff,total){
+      if(++visits>30000)return;
+      if(eff===target){consider(selected,total);return;}
+      if(eff>target||i>=values.length||selected.length>=maxInputs)return;
+      let upper=eff;
+      for(let j=i;j<Math.min(values.length,i+maxInputs-selected.length);j++)upper+=values[j];
+      if(upper<target)return;
+      if(eff+values[i]<=target){
+        selected.push(candidates[i]);walk(i+1,selected,eff+values[i],total+candidates[i].value);selected.pop();
+      }
+      // Equal-valued inputs are interchangeable for this exact-value search.
+      let j=i+1;while(j<values.length&&values[j]===values[i])j++;
+      if(visits<=30000)walk(j,selected,eff,total);
+    }
+    walk(0,[],0n,0n);
+  }
+  if(!best)throw Error("Insufficient eligible funds within the 20-input and fee/dust limits.");
+  const {score,...result}=best;return result;
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={selectCoins};
+
+      function scanPlan(raw,dest,amount,rate,keys){dest=regAddress(dest);const sweep=amount==="";let send=sweep?0n:sats(amount);if(!sweep&&send<546n)throw Error("Minimum payment is 546 satoshis.");if(!/^(?:[1-9]|10)$/.test(String(rate)))throw Error("Fee rate must be an integer 1–10 sat/vB.");if(typeof raw!=="string"||raw.length>200000)throw Error("Scan data too large.");const data=JSON.parse(raw);if(data.success!==true||!Array.isArray(data.unspents)||data.unspents.length>500||!Number.isSafeInteger(data.height)||data.height<1||!/^([a-f0-9]{64})$/i.test(data.bestblock||""))throw Error("Paste the complete successful local scantxoutset JSON.");const seen=new Set(),coins=[];for(const u of data.unspents){if(!u||typeof u.scriptPubKey!=="string")throw Error("Malformed UTXO.");const owner=keys.find(k=>k.branch===u.branch&&k.index===u.index&&hexstr(k.script)===u.scriptPubKey.toLowerCase());if(!owner)throw Error("Scan contains an output outside this wallet.");if(!/^[a-f0-9]{64}$/i.test(u.txid||"")||!Number.isSafeInteger(u.vout)||u.vout<0||u.vout>0xffffffff)throw Error("Invalid outpoint.");const id=u.txid.toLowerCase()+":"+u.vout;if(seen.has(id))throw Error("Duplicate outpoint.");seen.add(id);if(!Number.isSafeInteger(u.height)||u.height<1||u.height>data.height)throw Error("Invalid UTXO height.");if(typeof u.coinbase!=="boolean"||(u.coinbase&&data.height-u.height+1<100))throw Error("Invalid or immature coinbase output in spendable scan.");const value=sats(u.amount);if(value<=0n)throw Error("Invalid UTXO value.");coins.push({txid:u.txid.toLowerCase(),vout:u.vout,value,script:hexstr(owner.script),branch:owner.branch,index:owner.index});}
+      const choice=selectCoins(coins,send,Number(rate),sweep);
+      return {...choice,rate:Number(rate),dest,changeAddress:null,changeIndex:null,height:data.height};}
+      async function allocateChange(plan){
+        if(!plan.change)return plan;
+        const a=await api("change-allocate",{xpub:walletPublic.xpub,recipient:plan.dest});
+        if(!Number.isSafeInteger(a.index)||a.index<1||a.index>RANGE_END||!/^0014[a-f0-9]{40}$/.test(a.script))throw Error("Invalid change allocation.");
+        const key=withKeys(current,keys=>({address:keys[0].address,script:hexstr(keys[0].script)}),[{branch:1,index:a.index}]);
+        if(key.script!==a.script||key.address===plan.dest)throw Error("Change allocation does not match the locally derived wallet.");
+        return {...plan,changeAddress:key.address,changeIndex:a.index};
+      }
       function signPlan(plan,keys){const tx=new PbodySigner.Transaction({version:2,lockTime:0});for(const u of plan.selected){const k=keys.find(k=>k.branch===u.branch&&k.index===u.index);if(!k||hexstr(k.script)!==u.script)throw Error("Input ownership changed.");tx.addInput({txid:unhex(u.txid),index:u.vout,sequence:0xffffffff,witnessUtxo:{script:k.script,amount:u.value}});}
       tx.addOutputAddress(plan.dest,plan.send,REGNET);if(plan.change)tx.addOutputAddress(plan.changeAddress,plan.change,REGNET);
       for(const [i,u] of plan.selected.entries()){const k=keys.find(k=>k.branch===u.branch&&k.index===u.index);if(!tx.signIdx(k.privateKey,i))throw Error("Unable to sign input "+i);}
       tx.finalize();if(tx.fee!==plan.fee||tx.fee<BigInt(tx.vsize*plan.rate)||tx.fee>BigInt(tx.vsize*(plan.rate+2)))throw Error("Signed fee outside reviewed bounds.");const raw=hexstr(tx.extract());return {raw,txid:tx.id,vsize:tx.vsize,fee:tx.fee};}
-      let draft=null, signed=null, walletPublic=null;
-      function clearTx(){resetExtras();resetAccounting();draft=null;signed=null;walletPublic=null;for(const id of ["recipient","sendAmount","rawTx","lastTx"])$(id).value="";for(const id of ["review","signedMeta","receiveAddress","recoveryAddress"])$(id).textContent="";$("balance").textContent="— PCN";$("nodeState").textContent="Not checked";$("txStatus").textContent="No transaction selected";$("reviewBox").hidden=true;$("signedBox").hidden=true;$("pendingList").replaceChildren();}
-      function invalidate(){draft=null;signed=null;$("reviewBox").hidden=true;$("signedBox").hidden=true;$("rawTx").value="";}
+      let draft=null, signed=null, walletPublic=null, walletEpoch=0, intentEpoch=0;
+      function clearTx(){walletEpoch++;intentEpoch++;resetExtras();resetAccounting();draft=null;signed=null;walletPublic=null;for(const id of ["recipient","sendAmount","rawTx","lastTx"])$(id).value="";for(const id of ["review","signedMeta","receiveAddress","recoveryAddress"])$(id).textContent="";$("balance").textContent="— PCN";$("nodeState").textContent="Not checked";$("txStatus").textContent="No transaction selected";$("reviewBox").hidden=true;$("signedBox").hidden=true;$("pendingList").replaceChildren();}
+      function invalidate(){intentEpoch++;draft=null;signed=null;$("reviewBox").hidden=true;$("signedBox").hidden=true;$("rawTx").value="";}
       for(const id of ["recipient","sendAmount","feeRate"])$(id).oninput=invalidate;
       function commands(result){walletPublic={receive:result.receive,change:result.change,xpub:result.xpub};$("receiveAddress").textContent=result.receive[0];qrAddress(result.receive[0]);loadContacts();nav("overview");}
       function allowedOrigin(){return location.origin==="http://127.0.0.1:8788"||location.origin==="https://wallet.peabodycollective.com";}
@@ -15402,8 +15475,14 @@ zoo`.split("\n");
         const token=document.querySelector('meta[name="pbody-session"]').content;
         const body=JSON.stringify(data),headers={"Content-Type":"application/json","X-Pbody-Token":token};
         if(Object.hasOwn(data,"xpub"))Object.assign(headers,apiProof(path,body,token,data.xpub));
-        let resp;try{resp=await fetch("/api/"+path,{method:"POST",headers,body,credentials:"same-origin",cache:"no-store",redirect:"error",...(path.startsWith("chat-")&&typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function"?{signal:AbortSignal.timeout(15000)}:{})});}catch{throw Error("Node connection failed. A payment may have been submitted; check before retrying.");}
-        const r=await resp.json();if(!resp.ok||r.error)throw Error(r.error||"Wallet API rejected request.");return r;
+        const epoch=walletEpoch,controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),path.startsWith("chat-")?15000:60000);
+        let resp,r;
+        try{resp=await fetch("/api/"+path,{method:"POST",headers,body,credentials:"same-origin",cache:"no-store",redirect:"error",signal:controller.signal});r=await resp.json();}
+        catch{throw Error("Node connection failed or timed out. Check pending before retrying a payment.");}
+        finally{clearTimeout(timer);}
+        if(epoch!==walletEpoch)throw Error("Wallet changed or locked during request. Reconcile any submission after unlocking.");
+        if(!resp.ok||r.error)throw Error(r.error||"Wallet API rejected request.");return r;
       }
       $("checkProtocol").onclick=exclusive(async()=>{
         if(!current)throw Error("Unlock first.");
@@ -15419,7 +15498,7 @@ zoo`.split("\n");
         $("balance").textContent="— PCN";$("nodeState").textContent="Checking node…";
         const scan=await api("scan",{xpub:walletPublic.xpub});
         const paths=scanPaths(scan);
-        const total=withKeys(current,keys=>{let n=0n,seen=new Set();for(const u of scan.unspents){if(u.coinbase!==false||!keys.some(k=>k.branch===u.branch&&k.index===u.index&&hexstr(k.script)===u.scriptPubKey)||!/^([a-f0-9]{64})$/.test(u.txid)||!Number.isSafeInteger(u.vout)||u.vout<0||u.vout>0xffffffff||!Number.isSafeInteger(u.height)||u.height<1||u.height>scan.height||sats(u.amount)<=0n||seen.has(u.txid+":"+u.vout))throw Error("Invalid scan output.");seen.add(u.txid+":"+u.vout);n+=sats(u.amount);if(n>MAX)throw Error("Invalid total.");}return n;},paths);
+        const total=withKeys(current,keys=>{let n=0n,seen=new Set();for(const u of scan.unspents){if(typeof u.coinbase!=="boolean"||(u.coinbase&&scan.height-u.height+1<100)||!keys.some(k=>k.branch===u.branch&&k.index===u.index&&hexstr(k.script)===u.scriptPubKey)||!/^([a-f0-9]{64})$/.test(u.txid)||!Number.isSafeInteger(u.vout)||u.vout<0||u.vout>0xffffffff||!Number.isSafeInteger(u.height)||u.height<1||u.height>scan.height||sats(u.amount)<=0n||seen.has(u.txid+":"+u.vout))throw Error("Invalid scan output.");seen.add(u.txid+":"+u.vout);n+=sats(u.amount);if(n>MAX)throw Error("Invalid total.");}return n;},paths);
         $("balance").textContent=pcn(total)+" PCN";$("nodeState").textContent="Mainnet · block "+scan.height+" · "+scan.unspents.length+" eligible output(s) · indices 0–999"+(scan.reserved_count?" · "+scan.reserved_count+" reserved pending output(s)":"");return scan;
       }
       let pendingTick=0, pendingHeight=null, pendingIds=[];
@@ -15450,7 +15529,7 @@ zoo`.split("\n");
           $("balance").textContent=fmt(r.available_sat);
           $("nodeState").textContent="Read-only accounting · Mainnet block "+r.height;
           $("observedTotal").textContent=fmt(r.total_sat);
-          $("pendingSummary").textContent="Available "+fmt(r.available_sat)+" · Pending receipts "+fmt(r.receipt_sat)+" · Pending change "+fmt(r.change_sat)+" · Reserved "+fmt(r.reserved_sat)+" · Mining outputs (not spendable in this build) "+fmt(r.mining_sat);
+          $("pendingSummary").textContent="Available "+fmt(r.available_sat)+" · Pending receipts "+fmt(r.receipt_sat)+" · Pending change "+fmt(r.change_sat)+" · Reserved "+fmt(r.reserved_sat)+" · Immature mining outputs (not spendable) "+fmt(r.mining_sat);
           $("accountStatus").textContent="Node snapshot · block "+r.height+" · "+new Date().toLocaleTimeString();
           const list=$("activityPending");list.replaceChildren();list.textContent="";
           if(!r.rows.length)list.textContent="No matching transactions in this node's mempool.";
@@ -15481,21 +15560,23 @@ zoo`.split("\n");
 
       $("refresh").onclick=exclusive(async()=>{invalidate();await refresh();await refreshAccounting();note("Balance refreshed from Peabody.");});
       $("copyReceive").onclick=exclusive(async()=>{if(!walletPublic)throw Error("Unlock first.");await navigator.clipboard.writeText(walletPublic.receive[0]);note("Receive address copied.");});
-      $("previewTx").onclick=exclusive(async()=>{if(!current)throw Error("Unlock first.");invalidate();const scan=await refresh();draft=withKeys(current,keys=>scanPlan(JSON.stringify(scan),$("recipient").value,$("sendAmount").value.trim(),$("feeRate").value,keys),scanPaths(scan));$("review").textContent="Recipient: "+draft.dest+"\nInputs: "+draft.selected.length+" / "+pcn(draft.total)+" PCN\nPayment: "+pcn(draft.send)+" PCN\nFee: "+pcn(draft.fee)+" PCN\nChange: "+pcn(draft.change)+" PCN\nChange address: "+draft.changeAddress+"\nScan height: "+draft.height;$("reviewBox").hidden=false;note("Review all values before signing.");});
-      function reviewPayload(d,r){return {xpub:walletPublic.xpub,raw:r.raw,txid:r.txid,recipient:d.dest,amount_sat:Number(d.send),fee_sat:Number(d.fee),change_sat:Number(d.change)};}
+      $("previewTx").onclick=exclusive(async()=>{if(!current)throw Error("Unlock first.");invalidate();const epoch=intentEpoch,scan=await refresh();if(epoch!==intentEpoch)throw Error("Payment preview invalidated.");const planned=await allocateChange(withKeys(current,keys=>scanPlan(JSON.stringify(scan),$("recipient").value,$("sendAmount").value.trim(),$("feeRate").value,keys),scanPaths(scan)));if(epoch!==intentEpoch)throw Error("Payment preview invalidated.");draft=planned;$("review").textContent="Recipient: "+draft.dest+"\nInputs: "+draft.selected.length+" / "+pcn(draft.total)+" PCN\nPayment: "+pcn(draft.send)+" PCN\nFee: "+pcn(draft.fee)+" PCN\nChange: "+pcn(draft.change)+" PCN\nChange address: "+(draft.changeAddress||"None")+"\nScan height: "+draft.height;$("reviewBox").hidden=false;note("Review all values before signing.");});
+      function reviewPayload(d,r){return {xpub:walletPublic.xpub,raw:r.raw,txid:r.txid,recipient:d.dest,amount_sat:Number(d.send),fee_sat:Number(d.fee),change_sat:Number(d.change),change_index:d.changeIndex};}
       $("signTx").onclick=exclusive(async()=>{
         if(!current||!draft)throw Error("Preview an exact payment first.");
-        const d=draft,r=withKeys(current,keys=>signPlan(d,keys),d.selected),payload=reviewPayload(d,r);
-        const out=await api("check",payload);
+        const epoch=intentEpoch,d=draft,paths=d.change?[...d.selected,{branch:1,index:d.changeIndex}]:d.selected;
+        const r=withKeys(current,keys=>{if(d.change&&!keys.some(k=>k.branch===1&&k.index===d.changeIndex&&k.address===d.changeAddress))throw Error("Change path mismatch.");return signPlan(d,keys);},paths),payload=reviewPayload(d,r);
+        const out=await api("check",payload);if(epoch!==intentEpoch)throw Error("Payment review invalidated.");
         if(out.submitted!==false||out.txid!==r.txid||out.fee_sat!==payload.fee_sat||out.vsize!==r.vsize)throw Error("Core preflight mismatch.");
         signed={...r,payload};$("rawTx").value=r.raw;$("signedMeta").textContent="Core preflight passed — NOT broadcast.\nRecipient "+d.dest+"\nPayment "+pcn(d.send)+" PCN · Fee "+pcn(d.fee)+" PCN · Change "+pcn(d.change)+" PCN\nTXID "+r.txid+" · "+r.vsize+" vB";
         $("signedBox").hidden=false;draft=null;$("reviewBox").hidden=true;note("Signed locally and accepted by Core preflight. Confirm to send real PCN.");
       });
       $("submitTx").onclick=exclusive(async()=>{
-        if(!current||!signed)throw Error("Sign and preflight first.");const r=signed;
+        if(!current||!signed)throw Error("Sign and preflight first.");const r=signed,epoch=intentEpoch;
         if(!confirm("Broadcast the reviewed REAL MAINNET payment? This cannot be undone."))return;
         if(!navigator.locks)throw Error("This browser does not support Web Locks; use current Firefox or Chromium.");
-        await navigator.locks.request("pbody-mainnet-send."+walletPublic.receive[0],async()=>{
+        await navigator.locks.request("pbody-mainnet-send."+walletPublic.receive[0],{ifAvailable:true},async lock=>{
+          if(!lock||!current||epoch!==intentEpoch||signed!==r)throw Error("Payment invalidated or another tab is sending. Refresh and reconcile before retrying.");
           invalidate();$("lastTx").value=r.txid;$("txStatus").textContent="Submission unverified — check pending";$("balance").textContent="— PCN";resetAccounting();
           const out=await api("broadcast",r.payload);
           if(out.submitted!==true||out.txid!==r.txid||out.fee_sat!==r.payload.fee_sat||out.vsize!==r.vsize)throw Error("Submission uncertain; reconcile pending transactions, never blindly retry.");
