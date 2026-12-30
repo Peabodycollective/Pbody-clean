@@ -1,9 +1,11 @@
 # Experimental beta — source review status
 
-This source candidate builds on the H3 private review revision. Its presentation
-cleanup does not change the executable wallet script, CSP hash, API, signing,
-payment journal, storage formats or network rules. Prior evidence relates to
-the original H3 logic; the updated source candidate is not automatically the
+This source candidate builds on the H3 private review revision. The UI includes
+a per-unlock risk acknowledgment and password reauthentication before revealing
+existing recovery words. The wallet script and CSP hash changed for these local
+controls; API, signing, payment journal, storage formats and network rules are
+unchanged. Prior evidence relates to the original H3 logic; the updated source
+candidate is not automatically the
 exact live hosted build until separately deployed. No formal human audit is
 claimed and source review is not authorization to expose a live wallet publicly.
 
@@ -34,6 +36,23 @@ Scan limits, 20-input transaction limit, finite 0–999 recovery paths and alloc
 state continuity are documented in HARDENING-STATUS.md. Do not blindly resend
 an uncertain payment. If wallet integrity, authorization or privacy is in doubt,
 stop using the service and contact the maintainer privately.
+
+## Local recovery phrase guard
+
+A new wallet must first display its initial recovery words for backup before a
+vault password exists. For an existing unlocked wallet, reveal requires the
+current backup password and decrypts the existing vault locally; neither password
+nor phrase is sent to the API. Reveal is cleared after 30 seconds, locking,
+leaving the Vault tab, losing focus, or page visibility changes. This deters
+casual access to an unlocked session, not compromised devices or executable code.
+Risk acknowledgment is local, unchecked at each lock, and is not a server-tracked
+record of assent. No new storage format or key derivation is introduced.
+
+## Hosted service disclosures
+
+See LEGAL.md for the user-facing consolidated terms and privacy notice.
+The legal notice is informational and does not establish a regulatory exemption,
+formal legal approval, or waiver of rights that cannot be waived.
 
 ## Source provenance
 

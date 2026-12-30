@@ -99,3 +99,9 @@ runpy.run_path("apply-change-ui.py")
 
 # Community beta presentation-only cleanup.
 runpy.run_path("apply-beta-ui.py")
+
+# Consolidated hosted-service terms and privacy notice.
+runpy.run_path("apply-legal-ui.py")
+
+# Require password again for sensitive phrase reveal; acknowledge risk locally each unlock.
+runpy.run_path("apply-recovery-guard.py")

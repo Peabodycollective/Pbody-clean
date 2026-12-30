@@ -9,7 +9,7 @@ affiliated with or endorsed by the official PCoin project.
 
 ## Status and safety
 
-This is the H3 hardening candidate with a presentation-only beta UI refresh.
+This is the H3 hardening candidate with a compact beta UI, legal/privacy notice, and fresh local password verification before displaying existing recovery words.
 The hosted wallet is separately access-controlled; source publication is
 not an unrestricted mainnet launch or an independent security audit.
 
@@ -57,6 +57,12 @@ can be reported through GitHub Issues. Report security issues privately
 according to SECURITY.md, using disposable fixtures and describing the
 affected revision. Never submit real wallet secrets, private data or
 credentials. Do not probe the live service.
+
+## Legal and privacy
+
+See [LEGAL.md](LEGAL.md) for the hosted service terms, risks, warranty and
+liability limitations, data handling, retention and contact information. These
+terms do not remove rights under the applicable open-source licenses or law.
 
 ## License and source
 
