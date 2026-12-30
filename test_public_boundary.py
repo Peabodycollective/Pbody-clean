@@ -75,6 +75,15 @@ try:
         ip="::1"
         assert post("/api/chat-pull",b'{"box":"' + b"1"*64+b'"}',relay)==200
         assert post("/api/chat-pull",b"{}",{**relay,"Cookie":a})==403
+        from public_boundary import chat_digest
+        sender=key1.public_key().public_bytes(serialization.Encoding.X962,serialization.PublicFormat.CompressedPoint).hex()
+        frame={"box":"22"*32,"id":"33"*16,"iv":"44"*12,"cipher":"55"*32,"sender":sender}
+        r,t=utils.decode_dss_signature(key1.sign(chat_digest(*(frame[k] for k in ("box","id","iv","cipher","sender"))),ec.ECDSA(utils.Prehashed(hashes.SHA256()))))
+        frame["signature"]=f"{r:064x}{min(t,N-t):064x}"
+        assert post("/api/chat-send",json.dumps({**frame,"signature":""}).encode(),relay)==403
+        assert post("/api/chat-send",json.dumps(frame).encode(),relay)==200
+        assert hits[-1][0]=="/api/chat-send"
+
         # Session expiry tested without real wait.
         with c.BOUNDARY.lock:
             for s in c.BOUNDARY.sessions.values():s["expires"]=0

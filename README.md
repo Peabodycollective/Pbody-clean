@@ -1,6 +1,6 @@
 # Pbody — Peabody Collective
 
-**Experimental PCoin wallet · public source review, controlled wallet testing.**
+**Experimental PCoin wallet · public experimental beta, limited low-value testing.**
 
 Pbody is an independent browser-based self-custodial PCoin (PCN) wallet
 with local transaction signing, address-control verification, contacts,
@@ -9,9 +9,7 @@ affiliated with or endorsed by the official PCoin project.
 
 ## Status and safety
 
-This is the H3 hardening candidate with a compact beta UI, legal/privacy notice, and fresh local password verification before displaying existing recovery words.
-The hosted wallet is separately access-controlled; source publication is
-not an unrestricted mainnet launch or an independent security audit.
+The hosted wallet at https://wallet.peabodycollective.com is available without a site login for limited experimental testing. This community-review update adds individually signed encrypted messaging and tighter admission limits to H3. The matching deployed source archive identifies the live revision. Public access is not a production readiness claim or a full independent audit.
 
 - Recovery words, keys and signing are handled in the browser by design.
   The hosting service supplies executable wallet code. A compromised host,
@@ -27,7 +25,9 @@ not an unrestricted mainnet launch or an independent security audit.
   and recovery ranges are bounded; see HARDENING-STATUS.md.
 - Real mainnet transfers are irreversible. Use dedicated low-value wallets,
   keep offline recovery backups and never share secrets.
-- Encrypted messaging has relay metadata and does not provide forward secrecy.
+- Each v2 message is signed by the sender identity key and encrypted locally. The relay sees a pseudonymous sender key, ciphertext and mailbox metadata; no forward secrecy. Both clients must update; legacy unsigned frames are not displayed. Sending is limited to 30 messages per hour and 100 retained per sender across contacts, with up to seven days of retention; sending pauses at capacity.
+- Contacts and message-read state are stored unencrypted in browser storage. Do not use sensitive labels on shared devices.
+- Change-producing previews retire indices even when abandoned; Pbody scans 0–999, while another wallet may require an extended recovery scan. Avoid unnecessary previews and never blindly reset the allocator.
 - No formal security audit is claimed. Community source review is welcome.
 
 ## Review without real funds

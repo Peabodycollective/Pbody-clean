@@ -25,6 +25,14 @@ for record in f["sent"]:
         else:raise AssertionError("Mutation accepted")
 print("PASS: independent BIP143 ECDSA verification of all three browser signatures and mutation rejection.")
 tmp=tempfile.TemporaryDirectory();j.DIR=Path(tmp.name)/"journal";c.RELAY_DIR=Path(tmp.name)/"relay"
+from public_boundary import verify_chat_frame
+msg={k:f["chat"][k] for k in ("box","id","iv","cipher","sender","signature")}
+assert verify_chat_frame(msg)
+assert not verify_chat_frame({**msg,"id":"ff"*16})
+assert c.relay("/api/chat-send",msg)["accepted"]
+assert c.relay("/api/chat-pull",{"box":msg["box"],"sender":msg["sender"]})["rows"][0]["signature"]==msg["signature"]
+print("PASS: independently verified actual browser frame signature and Python relay interoperability.")
+
 xpub=first["payload"]["xpub"];assert c.account_xpub(xpub)==xpub
 src=c.witness_script(f["source"]);high=c.witness_script(f["high"]);dest=c.witness_script(f["destination"]);chg=f["change"]
 paths={src:(0,0),high:(0,999),f["changeFirst"]:(1,1),chg:(1,2)}

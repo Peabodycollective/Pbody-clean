@@ -18,5 +18,6 @@ node test_coin_selection.cjs
 PBODY_TEST_OUT="$D/simulated-fixtures.json" node test_mainnet_ui.cjs
 python3 test_mainnet_api.py "$D/simulated-fixtures.json"
 python3 test_public_boundary.py
+python3 test_community_review.py
 PBODY_TEST_ORIGIN=https://wallet.peabodycollective.com PBODY_TEST_OUT="$D/https-fixtures.json" node test_mainnet_ui.cjs
 python3 test_mainnet_api.py "$D/https-fixtures.json"
