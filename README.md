@@ -1,85 +1,69 @@
 # Pbody — Peabody Collective
 
-**Development preview / source review only — not a public mainnet release.**
+**Experimental PCoin wallet · public source review, controlled wallet testing.**
 
 Pbody is an independent browser-based self-custodial PCoin (PCN) wallet
-with client-side transaction signing, address-control verification, contacts,
+with local transaction signing, address-control verification, contacts,
 signed payment requests and experimental encrypted messaging. It is not
 affiliated with or endorsed by the official PCoin project.
 
-This draft is based on privately tested Stage 2A (1.1), with the obsolete
-unsupported PQ contact-payment control removed and publication documentation
-added. The privately deployed version has not been changed. Stage 2B coin
-selection work is separate and not part of this snapshot.
-
 ## Status and safety
 
-- The browser handles recovery words, key derivation and signing locally.
-  The server receives account-level extended public keys for wallet scans;
-  these reveal linked addresses and transaction activity. This is not
-  anonymity or trustless operation.
-- Classical PCoin native SegWit pc1q addresses only. PQ pc1z deposits or
-  payments, legacy formats, additional coins and swaps are not supported.
-- Confirmed eligible outputs are spendable; pending receipts and change
-  are displayed separately. Mining outputs are displayed but excluded
-  from spending. Operational limits are listed in RELEASE-GATES.md.
-- Mainnet broadcast is irreversible. The code can broadcast actual
-  transactions when connected to a real node; the tests use simulated
-  node responses only.
-- **Do not expose this endpoint publicly, import substantial holdings,
-  or assume an audit has occurred.** No public hosted wallet is offered.
-- source-0.26.html is historical build input containing Regtest and
-  public disposable fixtures. Never serve it or fund fixture addresses.
-  The generated browser page is Pbody-Wallet-1.0.html (historical internal
-  filename retained).
+This is the H3 hardening candidate with a presentation-only beta UI refresh.
+The hosted wallet is separately access-controlled; source publication is
+not an unrestricted mainnet launch or an independent security audit.
+
+- Recovery words, keys and signing are handled in the browser by design.
+  The hosting service supplies executable wallet code. A compromised host,
+  device or browser could compromise funds.
+- The server receives account extended public keys for scans, signed
+  transaction data and public blockchain metadata. It can associate derived
+  addresses and activity. Network/session metadata is also observable.
+  Pbody is not anonymous.
+- Classical native SegWit PCoin addresses (pc1q) only. PQ payments and
+  deposits, legacy formats, additional coins and swaps are not supported.
+- Confirmed eligible outputs including mature mining rewards are spendable;
+  pending funds, reservations and change are displayed separately. Work
+  and recovery ranges are bounded; see HARDENING-STATUS.md.
+- Real mainnet transfers are irreversible. Use dedicated low-value wallets,
+  keep offline recovery backups and never share secrets.
+- Encrypted messaging has relay metadata and does not provide forward secrecy.
+- No formal security audit is claimed. Community source review is welcome.
 
 ## Review without real funds
 
-Use an isolated development environment. Python 3 and Node.js are
-required; the API fixture additionally requires Python cryptography.
-No node, RPC credentials or actual wallet is necessary for these tests.
+Use a disposable development environment with Python 3, Node.js and Python
+cryptography. No production node, secrets or funds are needed.
 
     sha256sum -c SHA256SUMS
     bash review-check.sh
 
-The script checks that the generated HTML can be reconstructed from
-the included build input, tests pending accounting and existing wallet
-behavior, and independently verifies simulated signatures. It does not
-run a real node or send real funds. The vendor libraries have also been reproduced byte-for-byte with the
-pinned dependency trees. See VENDOR-REPRODUCTION.md for the offline
-verification commands and scope. The original vault application entry
-and historical npm lockfile are not recovered; no independent audit is implied.
+This checks deterministic HTML generation and mocked wallet/API scenarios;
+it does not move funds or certify security. H3 has also passed a separate
+isolated PCoin Regtest integration covering maturity, confirmation, restart,
+reorg and competing spend. See HARDENING-STATUS.md, PUBLIC-BOUNDARY.md,
+THREAT-MODEL.md and VENDOR-REPRODUCTION.md for scope and limitations.
+Historical documents describe their dated snapshots; BETA-REVIEW.md
+summarizes the current scope and residual risks.
 
-See THREAT-MODEL.md, RELEASE-GATES.md, THIRD-PARTY-NOTICES.md,
-DEPENDENCY-INVENTORY.json and SECURITY.md before assessing the code.
+The generated browser page is Pbody-Wallet-1.0.html (internal filename
+retained). source-0.26.html is a historical, modifiable build input with
+public disposable fixtures; never serve it or fund fixture addresses.
 
 ## Feedback
 
-General contact: [support@peabodycollective.com](mailto:support@peabodycollective.com).
+General contact: support@peabodycollective.com. Normal functionality issues
+can be reported through GitHub Issues. Report security issues privately
+according to SECURITY.md, using disposable fixtures and describing the
+affected revision. Never submit real wallet secrets, private data or
+credentials. Do not probe the live service.
 
-After the repository is published, report normal functionality problems
-through repository Issues. Route security issues through GitHub private
-vulnerability reporting as specified in SECURITY.md. Use disposable
-fixtures and keep real keys, credentials, payments and private
-infrastructure identifiers out of reports.
+## License and source
 
-## License
-
-The maintainer selected GNU Affero General Public License version 3
-only (AGPL-3.0-only) for original Pbody project code; see [LICENSE](LICENSE)
-and [NOTICE.md](NOTICE.md). Third-party libraries retain their respective
-licenses. See THIRD-PARTY-NOTICES.md and LICENSES/.
-
-This is a pre-publication review snapshot, not approval to deploy a
-public mainnet wallet. See LICENSING-AND-SOURCE.md for corresponding-source
-and contribution gates. Future commercial dual licensing may be considered
-where the necessary rights are held; no alternative license is offered.
-
-## HTTPS boundary revision
-
-See PUBLIC-BOUNDARY.md for implementation and limits and DEPLOYMENT.md for the
-operator deployment sequence. Prior private-preview language and results above
-describe the earlier source-review snapshot, not the new session architecture.
-The new runtime requires Ubuntu's python3-cryptography. Do not expose the node
-RPC or Python upstream. Access gating is an optional deployment policy, not
-wallet authorization.
+Original project code is offered under GNU Affero General Public License
+version 3 only (AGPL-3.0-only) as applicable; third-party components retain
+their licenses. See LICENSE, NOTICE.md, THIRD-PARTY-NOTICES.md and LICENSES/.
+The actual modifiable build inputs, generated wallet, build scripts, pinned
+dependency inventory and reproduction documentation are included. Original
+historical unbundled vault entry and npm lockfile were not recovered.
+See LICENSING-AND-SOURCE.md; no legal compliance certification is claimed.

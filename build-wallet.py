@@ -96,3 +96,6 @@ runpy.run_path("apply-stage2b-ui.py")
 
 # Durable, locally verified change allocation.
 runpy.run_path("apply-change-ui.py")
+
+# Community beta presentation-only cleanup.
+runpy.run_path("apply-beta-ui.py")
